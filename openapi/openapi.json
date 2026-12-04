@@ -1827,6 +1827,625 @@
         }
       }
     },
+    "/coupang/deeplink": {
+      "post": {
+        "operationId": "convertCoupangDeeplink",
+        "summary": "Convert a Coupang product URL using saved Coupang Partners API credentials",
+        "security": [
+          {
+            "ApiKeyHeader": []
+          },
+          {
+            "BearerKey": []
+          }
+        ],
+        "x-required-scopes": [
+          "bio:write"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConvertCoupangDeeplinkRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success. The payload is in `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "data"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CoupangDeeplinkResultDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the required scope or is pinned to another Instagram account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deeplinks": {
+      "get": {
+        "operationId": "listDeeplinks",
+        "summary": "List short app deeplinks (/go/{shortCode})",
+        "description": "Works without any Instagram connection.",
+        "security": [
+          {
+            "ApiKeyHeader": []
+          },
+          {
+            "BearerKey": []
+          }
+        ],
+        "x-required-scopes": [
+          "bio:read"
+        ],
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "query",
+            "required": false,
+            "description": "Optional organization UUID",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. The payload is in `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "data"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DeeplinkDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the required scope or is pinned to another Instagram account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createDeeplink",
+        "summary": "Create a short app deeplink (/go/{shortCode}) with in-app browser escape",
+        "description": "Converts a supported URL (Coupang, Naver, YouTube, Amazon, etc.) into a trackable /go/{shortCode} deeplink.",
+        "security": [
+          {
+            "ApiKeyHeader": []
+          },
+          {
+            "BearerKey": []
+          }
+        ],
+        "x-required-scopes": [
+          "bio:write"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDeeplinkRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success. The payload is in `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "data"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/DeeplinkDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the required scope or is pinned to another Instagram account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deeplinks/{id}": {
+      "patch": {
+        "operationId": "updateDeeplink",
+        "summary": "Update a short app deeplink",
+        "security": [
+          {
+            "ApiKeyHeader": []
+          },
+          {
+            "BearerKey": []
+          }
+        ],
+        "x-required-scopes": [
+          "bio:write"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDeeplinkRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success. The payload is in `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "data"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/DeeplinkDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the required scope or is pinned to another Instagram account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteDeeplink",
+        "summary": "Delete a short app deeplink",
+        "security": [
+          {
+            "ApiKeyHeader": []
+          },
+          {
+            "BearerKey": []
+          }
+        ],
+        "x-required-scopes": [
+          "bio:write"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. The payload is in `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "data"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/DeleteDeeplinkResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the required scope or is pinned to another Instagram account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deeplinks/{id}/stats": {
+      "get": {
+        "operationId": "getDeeplinkStats",
+        "summary": "Get click statistics for a short app deeplink",
+        "security": [
+          {
+            "ApiKeyHeader": []
+          },
+          {
+            "BearerKey": []
+          }
+        ],
+        "x-required-scopes": [
+          "bio:read"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success. The payload is in `data`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "data"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/DeeplinkClickStatsDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the required scope or is pinned to another Instagram account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/storage/presign": {
       "post": {
         "operationId": "createPresignedUpload",
@@ -2011,6 +2630,9 @@
           "followNudgeMessage": {
             "type": "string"
           },
+          "followNudgeCtaLabel": {
+            "type": "string"
+          },
           "enableCta": {
             "type": "boolean"
           },
@@ -2171,6 +2793,15 @@
           "theme": {
             "$ref": "#/components/schemas/BioTheme"
           },
+          "renderMode": {
+            "$ref": "#/components/schemas/BioRenderMode"
+          },
+          "customUiHtml": {
+            "type": "string"
+          },
+          "byoUiAllowed": {
+            "type": "boolean"
+          },
           "initials": {
             "type": "string"
           },
@@ -2261,6 +2892,13 @@
           "updatedAt"
         ],
         "additionalProperties": false
+      },
+      "BioRenderMode": {
+        "type": "string",
+        "enum": [
+          "template",
+          "byo_ui"
+        ]
       },
       "BioScheduleEventDto": {
         "type": "object",
@@ -2618,6 +3256,106 @@
         ],
         "additionalProperties": false
       },
+      "ConvertCoupangDeeplinkRequest": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "subId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "CoupangDeeplinkResultDto": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "converted": {
+                "type": "boolean",
+                "const": true
+              },
+              "originalUrl": {
+                "type": "string"
+              },
+              "shortenUrl": {
+                "type": "string"
+              },
+              "landingUrl": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "converted",
+              "originalUrl",
+              "shortenUrl"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "converted": {
+                "type": "boolean",
+                "const": false
+              },
+              "originalUrl": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "NOT_CONNECTED",
+                  "UNSUPPORTED_URL",
+                  "API_ERROR"
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "converted",
+              "originalUrl",
+              "reason",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "CreateDeeplinkRequest": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "originalUrl": {
+            "type": "string"
+          },
+          "shortCode": {
+            "type": "string"
+          },
+          "ftcDisclosureEnabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "originalUrl"
+        ],
+        "additionalProperties": false
+      },
       "CreateHostBookingRequest": {
         "type": "object",
         "properties": {
@@ -2632,6 +3370,9 @@
             "type": "string"
           },
           "customerContact": {
+            "type": "string"
+          },
+          "customerEmail": {
             "type": "string"
           },
           "bookingDate": {
@@ -2713,6 +3454,198 @@
           "key",
           "expiresInSeconds",
           "method"
+        ],
+        "additionalProperties": false
+      },
+      "DeeplinkAmazonRegion": {
+        "type": "string",
+        "enum": [
+          "US",
+          "CA",
+          "UK",
+          "AU"
+        ]
+      },
+      "DeeplinkClickStatsDto": {
+        "type": "object",
+        "properties": {
+          "deeplinkId": {
+            "type": "string"
+          },
+          "totalClicks": {
+            "type": "number"
+          },
+          "nativeAppOpens": {
+            "type": "number"
+          },
+          "byOs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "byInAppBrowser": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "deeplinkId",
+          "totalClicks",
+          "nativeAppOpens",
+          "byOs",
+          "byInAppBrowser"
+        ],
+        "additionalProperties": false
+      },
+      "DeeplinkDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "orgId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "userId": {
+            "type": "string"
+          },
+          "shortCode": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/DeeplinkProviderType"
+          },
+          "originalUrl": {
+            "type": "string"
+          },
+          "parsedMeta": {
+            "$ref": "#/components/schemas/DeeplinkParsedMetaDto"
+          },
+          "targets": {
+            "$ref": "#/components/schemas/DeeplinkResolvedTargetsDto"
+          },
+          "ftcDisclosureEnabled": {
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DeeplinkStatus"
+          },
+          "clickCount": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "orgId",
+          "userId",
+          "shortCode",
+          "title",
+          "provider",
+          "originalUrl",
+          "parsedMeta",
+          "targets",
+          "ftcDisclosureEnabled",
+          "status",
+          "clickCount",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "DeeplinkParsedMetaDto": {
+        "type": "object",
+        "properties": {
+          "amazonAsin": {
+            "type": "string"
+          },
+          "amazonRegion": {
+            "$ref": "#/components/schemas/DeeplinkAmazonRegion"
+          },
+          "affiliateTag": {
+            "type": "string"
+          },
+          "shopifyDomain": {
+            "type": "string"
+          },
+          "productHandle": {
+            "type": "string"
+          },
+          "canonicalHost": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DeeplinkProviderType": {
+        "type": "string",
+        "enum": [
+          "amazon",
+          "shopify",
+          "generic_external"
+        ]
+      },
+      "DeeplinkResolvedTargetsDto": {
+        "type": "object",
+        "properties": {
+          "iosAppUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "androidIntentUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "webFallbackUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "iosAppUrl",
+          "androidIntentUrl",
+          "webFallbackUrl"
+        ],
+        "additionalProperties": false
+      },
+      "DeeplinkStatus": {
+        "type": "string",
+        "enum": [
+          "active",
+          "paused",
+          "suspended"
+        ]
+      },
+      "DeleteDeeplinkResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "deleted"
         ],
         "additionalProperties": false
       },
@@ -3038,6 +3971,12 @@
           "theme": {
             "$ref": "#/components/schemas/BioTheme"
           },
+          "renderMode": {
+            "$ref": "#/components/schemas/BioRenderMode"
+          },
+          "customUiHtml": {
+            "type": "string"
+          },
           "initials": {
             "type": "string"
           },
@@ -3172,6 +4111,12 @@
           "theme": {
             "$ref": "#/components/schemas/BioTheme"
           },
+          "renderMode": {
+            "$ref": "#/components/schemas/BioRenderMode"
+          },
+          "customUiHtml": {
+            "type": "string"
+          },
           "initials": {
             "type": "string"
           },
@@ -3303,6 +4248,24 @@
           "all"
         ]
       },
+      "UpdateDeeplinkRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "originalUrl": {
+            "type": "string"
+          },
+          "ftcDisclosureEnabled": {
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DeeplinkStatus"
+          }
+        },
+        "additionalProperties": false
+      },
       "UpsertRuleRequest": {
         "type": "object",
         "properties": {
@@ -3337,6 +4300,9 @@
             "type": "boolean"
           },
           "followNudgeMessage": {
+            "type": "string"
+          },
+          "followNudgeCtaLabel": {
             "type": "string"
           },
           "enableCta": {

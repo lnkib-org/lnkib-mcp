@@ -2,6 +2,18 @@
 
 Semantic versioning: removing or renaming a tool/field, or making a field required → **major**; adding tools or optional fields → **minor**; fixes → **patch**.
 
+## 0.3.0
+- Synced `openapi/openapi.json` and generated types with the expanded lnkib Public API (`Deeplinks`, `Coupang Partners` deeplink conversion, `BioRenderMode` BYO-UI fields, booking `customerEmail`, rule `followNudgeCtaLabel`).
+- Added 7 new tools:
+  - App deeplinks (`/go/<shortCode>`): `list_deeplinks`, `create_deeplink`, `update_deeplink`, `delete_deeplink`, `get_deeplink_stats`
+  - Coupang Partners affiliate conversion: `convert_coupang_deeplink`
+  - Instagram automation: `delete_rule` (requires paused rule first; marked destructive)
+- Added optional fields to existing tools (backward-compatible):
+  - `create_bio_page` / `update_bio_page`: `renderMode` (`template` | `byo_ui`), `customUiHtml`, and multi-social support (up to 5 channels per social type)
+  - `create_manual_booking`: `customerEmail`
+  - `upsert_rule`: `followNudgeCtaLabel`
+- Added stateless Streamable HTTP MCP transport mode (`--http` / `LNKIB_MCP_TRANSPORT=http`, default `127.0.0.1:3333`, `/mcp` + `/health`) supporting per-request `Authorization: Bearer` or `X-API-Key` headers.
+
 ## 0.2.1
 - No functional change. First release published from CI with npm trusted publishing (OIDC) and provenance.
 

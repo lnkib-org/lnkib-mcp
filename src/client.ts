@@ -11,10 +11,18 @@ import type {
   PublicApiUpdateBioRequest,
   CommentRaffleRequest,
   CommentRaffleResponse,
+  ConvertCoupangDeeplinkRequest,
+  CoupangDeeplinkResultDto,
+  CreateDeeplinkRequest,
+  DeeplinkClickStatsDto,
+  DeeplinkDto,
+  DeleteDeeplinkResponse,
+  DeleteRuleResponse,
   IgAccountDto,
   IgCommentDto,
   IgMediaDto,
   ToggleRuleResponse,
+  UpdateDeeplinkRequest,
   UpsertRuleRequest,
   WebhookLogDto,
 } from './api-types.js';
@@ -116,6 +124,13 @@ export class LnkibApiClient {
     );
   }
 
+  deleteRule(ruleId: string): Promise<DeleteRuleResponse> {
+    return this.request<DeleteRuleResponse>(
+      `/api/v1/rules/${encodeURIComponent(ruleId)}`,
+      { method: 'DELETE' },
+    );
+  }
+
   getComments(
     accountId: string,
     options?: { mediaId?: string; refresh?: boolean },
@@ -197,5 +212,41 @@ export class LnkibApiClient {
       method: 'POST',
       body: JSON.stringify(body),
     });
+  }
+
+  convertCoupangDeeplink(body: ConvertCoupangDeeplinkRequest): Promise<CoupangDeeplinkResultDto> {
+    return this.request<CoupangDeeplinkResultDto>('/api/v1/coupang/deeplink', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  }
+
+  listDeeplinks(orgId?: string): Promise<DeeplinkDto[]> {
+    const qs = orgId ? `?${new URLSearchParams({ orgId }).toString()}` : '';
+    return this.request<DeeplinkDto[]>(`/api/v1/deeplinks${qs}`);
+  }
+
+  createDeeplink(body: CreateDeeplinkRequest): Promise<DeeplinkDto> {
+    return this.request<DeeplinkDto>('/api/v1/deeplinks', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  }
+
+  updateDeeplink(id: string, body: UpdateDeeplinkRequest): Promise<DeeplinkDto> {
+    return this.request<DeeplinkDto>(`/api/v1/deeplinks/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    });
+  }
+
+  deleteDeeplink(id: string): Promise<DeleteDeeplinkResponse> {
+    return this.request<DeleteDeeplinkResponse>(`/api/v1/deeplinks/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+  }
+
+  getDeeplinkStats(id: string): Promise<DeeplinkClickStatsDto> {
+    return this.request<DeeplinkClickStatsDto>(`/api/v1/deeplinks/${encodeURIComponent(id)}/stats`);
   }
 }
