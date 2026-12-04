@@ -1,7 +1,7 @@
 {
   "name": "@lnkib/mcp",
-  "version": "0.2.1",
-  "description": "MCP server for lnkib: Link-in-Bio, bookings and Instagram automation for your own AI assistant.",
+  "version": "0.3.0",
+  "description": "MCP server for lnkib: Link-in-Bio, bookings, app deeplinks and Instagram automation for your own AI assistant.",
   "type": "module",
   "license": "MIT",
   "bin": {
@@ -10,6 +10,7 @@
   "files": [
     "dist/index.js",
     "dist/server.js",
+    "dist/http.js",
     "dist/client.js",
     "dist/api-types.js",
     "README.md",

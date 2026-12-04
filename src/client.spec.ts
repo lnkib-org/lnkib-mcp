@@ -102,4 +102,56 @@ describe('bio and booking tools over MCP', () => {
     assert.equal(JSON.parse(calls[4].body ?? '{}').status, 'CONFIRMED');
     await client.close();
   });
+
+  it('supports deeplinks, coupang affiliate conversion, delete_rule, and v0.3 optional fields', async () => {
+    const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
+    const { InMemoryTransport } = await import('@modelcontextprotocol/sdk/inMemory.js');
+    const calls: Array<{ url: string; method?: string; body?: string }> = [];
+    const mockFetch: typeof fetch = async (input, init) => {
+      calls.push({ url: String(input), method: init?.method, body: init?.body as string | undefined });
+      return new Response(JSON.stringify({ ok: true, data: { id: 'dl-1', deleted: true } }), { status: 200 });
+    };
+    const server = createLnkibMcpServer(new LnkibApiClient('iflow_live_test', 'https://api.test', mockFetch));
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    const client = new Client({ name: 'test-v03', version: '0.0.0' });
+    await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
+
+    const { tools } = await client.listTools();
+    const byName = new Map(tools.map((t) => [t.name, t]));
+    assert.equal(byName.get('list_deeplinks')?.annotations?.readOnlyHint, true);
+    assert.equal(byName.get('get_deeplink_stats')?.annotations?.readOnlyHint, true);
+    assert.equal(byName.get('delete_deeplink')?.annotations?.destructiveHint, true);
+    assert.equal(byName.get('delete_rule')?.annotations?.destructiveHint, true);
+
+    await client.callTool({ name: 'convert_coupang_deeplink', arguments: { url: 'https://www.coupang.com/vp/products/123', subId: 'reels' } });
+    await client.callTool({ name: 'list_deeplinks', arguments: { orgId: 'org-1' } });
+    await client.callTool({ name: 'create_deeplink', arguments: { originalUrl: 'https://www.coupang.com/vp/products/123', title: 'Mug', shortCode: 'mug1' } });
+    await client.callTool({ name: 'update_deeplink', arguments: { id: 'dl-1', status: 'paused' } });
+    await client.callTool({ name: 'get_deeplink_stats', arguments: { id: 'dl-1' } });
+    await client.callTool({ name: 'delete_deeplink', arguments: { id: 'dl-1' } });
+    await client.callTool({ name: 'delete_rule', arguments: { ruleId: 'rule-1' } });
+    await client.callTool({
+      name: 'create_bio_page',
+      arguments: { slug: 'byo', displayName: 'BYO', renderMode: 'byo_ui', customUiHtml: '<h1>Hello</h1>' },
+    });
+    await client.callTool({
+      name: 'create_manual_booking',
+      arguments: { customerName: 'Jia', customerEmail: 'jia@example.test', bookingDate: '2026-12-10', startTime: '15:00' },
+    });
+
+    assert.deepEqual(calls.map((c) => `${c.method ?? 'GET'} ${c.url.replace('https://api.test', '')}`), [
+      'POST /api/v1/coupang/deeplink',
+      'GET /api/v1/deeplinks?orgId=org-1',
+      'POST /api/v1/deeplinks',
+      'PATCH /api/v1/deeplinks/dl-1',
+      'GET /api/v1/deeplinks/dl-1/stats',
+      'DELETE /api/v1/deeplinks/dl-1',
+      'DELETE /api/v1/rules/rule-1',
+      'POST /api/v1/bio',
+      'POST /api/v1/bookings',
+    ]);
+    assert.equal(JSON.parse(calls[7].body ?? '{}').renderMode, 'byo_ui');
+    assert.equal(JSON.parse(calls[8].body ?? '{}').customerEmail, 'jia@example.test');
+    await client.close();
+  });
 });

@@ -272,6 +272,82 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/coupang/deeplink": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Convert a Coupang product URL using saved Coupang Partners API credentials */
+        post: operations["convertCoupangDeeplink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/deeplinks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List short app deeplinks (/go/{shortCode})
+         * @description Works without any Instagram connection.
+         */
+        get: operations["listDeeplinks"];
+        put?: never;
+        /**
+         * Create a short app deeplink (/go/{shortCode}) with in-app browser escape
+         * @description Converts a supported URL (Coupang, Naver, YouTube, Amazon, etc.) into a trackable /go/{shortCode} deeplink.
+         */
+        post: operations["createDeeplink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/deeplinks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a short app deeplink */
+        delete: operations["deleteDeeplink"];
+        options?: never;
+        head?: never;
+        /** Update a short app deeplink */
+        patch: operations["updateDeeplink"];
+        trace?: never;
+    };
+    "/deeplinks/{id}/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get click statistics for a short app deeplink */
+        get: operations["getDeeplinkStats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storage/presign": {
         parameters: {
             query?: never;
@@ -312,6 +388,7 @@ export interface components {
             dmDelayMinutes?: number;
             enableFollowNudge?: boolean;
             followNudgeMessage?: string;
+            followNudgeCtaLabel?: string;
             enableCta?: boolean;
             ctaLabel: string;
             ctaUrl: string;
@@ -353,6 +430,9 @@ export interface components {
             handleLabel: string;
             bio: string;
             theme: components["schemas"]["BioTheme"];
+            renderMode?: components["schemas"]["BioRenderMode"];
+            customUiHtml?: string;
+            byoUiAllowed?: boolean;
             initials: string;
             avatarUrl?: string;
             bannerImageUrl?: string;
@@ -372,6 +452,8 @@ export interface components {
             createdAt: string;
             updatedAt: string;
         };
+        /** @enum {string} */
+        BioRenderMode: "template" | "byo_ui";
         BioScheduleEventDto: {
             id: string;
             title: string;
@@ -456,6 +538,31 @@ export interface components {
             text: string;
             timestamp: string;
         };
+        ConvertCoupangDeeplinkRequest: {
+            url: string;
+            subId?: string;
+        };
+        CoupangDeeplinkResultDto: {
+            /** @constant */
+            converted: true;
+            originalUrl: string;
+            shortenUrl: string;
+            landingUrl?: string;
+        } | {
+            /** @constant */
+            converted: false;
+            originalUrl: string;
+            /** @enum {string} */
+            reason: "NOT_CONNECTED" | "UNSUPPORTED_URL" | "API_ERROR";
+            message: string;
+        };
+        CreateDeeplinkRequest: {
+            orgId?: string | null;
+            title?: string;
+            originalUrl: string;
+            shortCode?: string;
+            ftcDisclosureEnabled?: boolean;
+        };
         /** @description 호스트가 직접 등록하는 예약. 운영일·정원·과거 날짜 제한 없이 등록하며 고객에게 DM은 가지 않는다. */
         CreateHostBookingRequest: {
             /** @description 생략하면 본인 예약 페이지(없으면 비공개 기본 프로필을 자동 생성)에 등록한다. */
@@ -463,6 +570,7 @@ export interface components {
             customerName: string;
             customerIgHandle?: string;
             customerContact?: string;
+            customerEmail?: string;
             bookingDate: string;
             startTime: string;
             /** @description 예약 길이(분). 생략하면 예약 페이지의 슬롯 길이를 쓴다. */
@@ -487,6 +595,56 @@ export interface components {
             expiresInSeconds: number;
             /** @constant */
             method: "PUT";
+        };
+        /** @enum {string} */
+        DeeplinkAmazonRegion: "US" | "CA" | "UK" | "AU";
+        DeeplinkClickStatsDto: {
+            deeplinkId: string;
+            totalClicks: number;
+            nativeAppOpens: number;
+            byOs: {
+                [key: string]: number;
+            };
+            byInAppBrowser: {
+                [key: string]: number;
+            };
+        };
+        DeeplinkDto: {
+            id: string;
+            orgId: string | null;
+            userId: string;
+            shortCode: string;
+            title: string;
+            provider: components["schemas"]["DeeplinkProviderType"];
+            originalUrl: string;
+            parsedMeta: components["schemas"]["DeeplinkParsedMetaDto"];
+            targets: components["schemas"]["DeeplinkResolvedTargetsDto"];
+            ftcDisclosureEnabled: boolean;
+            status: components["schemas"]["DeeplinkStatus"];
+            clickCount: number;
+            createdAt: string;
+            updatedAt: string;
+        };
+        DeeplinkParsedMetaDto: {
+            amazonAsin?: string;
+            amazonRegion?: components["schemas"]["DeeplinkAmazonRegion"];
+            affiliateTag?: string;
+            shopifyDomain?: string;
+            productHandle?: string;
+            canonicalHost?: string;
+        };
+        /** @enum {string} */
+        DeeplinkProviderType: "amazon" | "shopify" | "generic_external";
+        DeeplinkResolvedTargetsDto: {
+            iosAppUrl: string | null;
+            androidIntentUrl: string | null;
+            webFallbackUrl: string;
+        };
+        /** @enum {string} */
+        DeeplinkStatus: "active" | "paused" | "suspended";
+        DeleteDeeplinkResponse: {
+            id: string;
+            deleted: boolean;
         };
         DeleteRuleResponse: {
             id: string;
@@ -572,6 +730,8 @@ export interface components {
             handleLabel?: string;
             bio?: string;
             theme?: components["schemas"]["BioTheme"];
+            renderMode?: components["schemas"]["BioRenderMode"];
+            customUiHtml?: string;
             initials?: string;
             avatarUrl?: string;
             bannerImageUrl?: string;
@@ -609,6 +769,8 @@ export interface components {
             handleLabel?: string;
             bio?: string;
             theme?: components["schemas"]["BioTheme"];
+            renderMode?: components["schemas"]["BioRenderMode"];
+            customUiHtml?: string;
             initials?: string;
             avatarUrl?: string;
             bannerImageUrl?: string;
@@ -644,6 +806,12 @@ export interface components {
         };
         /** @enum {string} */
         TriggerType: "keywords" | "all";
+        UpdateDeeplinkRequest: {
+            title?: string;
+            originalUrl?: string;
+            ftcDisclosureEnabled?: boolean;
+            status?: components["schemas"]["DeeplinkStatus"];
+        };
         UpsertRuleRequest: {
             triggerType: components["schemas"]["TriggerType"];
             keywords: string[];
@@ -654,6 +822,7 @@ export interface components {
             dmDelayMinutes?: number;
             enableFollowNudge?: boolean;
             followNudgeMessage?: string;
+            followNudgeCtaLabel?: string;
             enableCta?: boolean;
             ctaLabel: string;
             ctaUrl: string;
@@ -1883,6 +2052,441 @@ export interface operations {
                         /** @constant */
                         ok: true;
                         data: components["schemas"]["BookingDto"];
+                    };
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The key lacks the required scope or is pinned to another Instagram account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Rate limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    convertCoupangDeeplink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConvertCoupangDeeplinkRequest"];
+            };
+        };
+        responses: {
+            /** @description Success. The payload is in `data`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        ok: true;
+                        data: components["schemas"]["CoupangDeeplinkResultDto"];
+                    };
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The key lacks the required scope or is pinned to another Instagram account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Rate limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    listDeeplinks: {
+        parameters: {
+            query?: {
+                /** @description Optional organization UUID */
+                orgId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. The payload is in `data`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        ok: true;
+                        data: components["schemas"]["DeeplinkDto"][];
+                    };
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The key lacks the required scope or is pinned to another Instagram account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Rate limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    createDeeplink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDeeplinkRequest"];
+            };
+        };
+        responses: {
+            /** @description Success. The payload is in `data`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        ok: true;
+                        data: components["schemas"]["DeeplinkDto"];
+                    };
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The key lacks the required scope or is pinned to another Instagram account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Rate limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    deleteDeeplink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. The payload is in `data`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        ok: true;
+                        data: components["schemas"]["DeleteDeeplinkResponse"];
+                    };
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The key lacks the required scope or is pinned to another Instagram account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Rate limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    updateDeeplink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateDeeplinkRequest"];
+            };
+        };
+        responses: {
+            /** @description Success. The payload is in `data`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        ok: true;
+                        data: components["schemas"]["DeeplinkDto"];
+                    };
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The key lacks the required scope or is pinned to another Instagram account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Rate limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getDeeplinkStats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. The payload is in `data`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        ok: true;
+                        data: components["schemas"]["DeeplinkClickStatsDto"];
                     };
                 };
             };

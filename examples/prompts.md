@@ -15,4 +15,10 @@ Use a key with the scopes noted in brackets.
 > Show my pending bookings and tell me which days are busiest. Do not repeat customer contact details.
 
 **Add a manual booking** `[bookings:write]`
-> Add a manual booking: Jia Kim, 2026-11-20 at 14:00 for 30 minutes, note "beginner class for 2".
+> Add a manual booking: Jia Kim, 2026-11-20 at 14:00 for 30 minutes, email jia@example.com, note "beginner class for 2".
+
+**Create an app deeplink and attach it to a bio page** `[bio:write]`
+> Convert https://www.coupang.com/vp/products/123456 into a Coupang affiliate link, wrap it in a `/go/` app deeplink titled "Today's Mug" with FTC disclosure enabled, and append it to the top of my bio page.
+
+**Check deeplink click performance** `[bio:read]`
+> List my app deeplinks and summarize click counts and OS breakdown for the top 3 links.

@@ -18,6 +18,18 @@
     ]
   },
   {
+    "name": "convert_coupang_deeplink",
+    "readOnly": false,
+    "destructive": false,
+    "required": [
+      "url"
+    ],
+    "fields": [
+      "subId",
+      "url"
+    ]
+  },
+  {
     "name": "create_bio_page",
     "readOnly": false,
     "destructive": false,
@@ -28,12 +40,29 @@
     "fields": [
       "avatarUrl",
       "bio",
+      "customUiHtml",
       "displayName",
       "handleLabel",
       "links",
+      "renderMode",
       "slug",
       "socials",
       "theme"
+    ]
+  },
+  {
+    "name": "create_deeplink",
+    "readOnly": false,
+    "destructive": false,
+    "required": [
+      "originalUrl"
+    ],
+    "fields": [
+      "ftcDisclosureEnabled",
+      "orgId",
+      "originalUrl",
+      "shortCode",
+      "title"
     ]
   },
   {
@@ -48,6 +77,7 @@
     "fields": [
       "bookingDate",
       "customerContact",
+      "customerEmail",
       "customerIgHandle",
       "customerName",
       "durationMinutes",
@@ -55,6 +85,28 @@
       "profileId",
       "startTime",
       "status"
+    ]
+  },
+  {
+    "name": "delete_deeplink",
+    "readOnly": false,
+    "destructive": true,
+    "required": [
+      "id"
+    ],
+    "fields": [
+      "id"
+    ]
+  },
+  {
+    "name": "delete_rule",
+    "readOnly": false,
+    "destructive": true,
+    "required": [
+      "ruleId"
+    ],
+    "fields": [
+      "ruleId"
     ]
   },
   {
@@ -87,6 +139,17 @@
       "limit",
       "mediaId",
       "refresh"
+    ]
+  },
+  {
+    "name": "get_deeplink_stats",
+    "readOnly": true,
+    "destructive": false,
+    "required": [
+      "id"
+    ],
+    "fields": [
+      "id"
     ]
   },
   {
@@ -130,6 +193,15 @@
     "fields": [
       "profileId",
       "status"
+    ]
+  },
+  {
+    "name": "list_deeplinks",
+    "readOnly": true,
+    "destructive": false,
+    "required": [],
+    "fields": [
+      "orgId"
     ]
   },
   {
@@ -189,12 +261,29 @@
       "avatarUrl",
       "bio",
       "bioId",
+      "customUiHtml",
       "displayName",
       "handleLabel",
       "links",
+      "renderMode",
       "slug",
       "socials",
       "theme"
+    ]
+  },
+  {
+    "name": "update_deeplink",
+    "readOnly": false,
+    "destructive": false,
+    "required": [
+      "id"
+    ],
+    "fields": [
+      "ftcDisclosureEnabled",
+      "id",
+      "originalUrl",
+      "status",
+      "title"
     ]
   },
   {
@@ -215,6 +304,7 @@
       "enableDm",
       "enableFollowNudge",
       "enablePublicReply",
+      "followNudgeCtaLabel",
       "followNudgeMessage",
       "id",
       "isActive",

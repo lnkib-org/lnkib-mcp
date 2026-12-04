@@ -20,7 +20,7 @@ const SOCIAL_TYPES = Object.keys(SOCIAL_TYPE_SET) as [BioSocialType, ...BioSocia
 
 const socialsSchema = z
   .array(z.object({ type: z.enum(SOCIAL_TYPES), url: z.string().describe('Full https URL of the profile') }))
-  .describe('Social channel icons. Each type at most once.');
+  .describe('Social channel links (up to 5 channels per social type).');
 
 const linkSchema = z.object({
   id: z.string().optional().describe('Existing link id from list_bio_pages; keep it to preserve click counts'),
@@ -44,6 +44,14 @@ const bioFields = {
   theme: z.enum(['light', 'dark', 'indigo']).optional(),
   avatarUrl: z.string().optional().describe('Public https image URL'),
   socials: socialsSchema.optional(),
+  renderMode: z
+    .enum(['template', 'byo_ui'])
+    .optional()
+    .describe('Optional rendering mode: template (default) or byo_ui (sandboxed custom HTML, allowlisted accounts only)'),
+  customUiHtml: z
+    .string()
+    .optional()
+    .describe('Optional custom sandboxed HTML document used when renderMode is byo_ui (max 128KB)'),
 };
 
 function jsonResult(data: unknown) {
@@ -126,6 +134,7 @@ export function createLnkibMcpServer(client: LnkibApiClient, version = 'dev'): M
           .optional()
           .describe('If true, send a follow-nudge DM first when the commenter is not a follower'),
         followNudgeMessage: z.string().optional().describe('Optional follow-nudge DM body'),
+        followNudgeCtaLabel: z.string().optional().describe('Optional custom confirmation button label for the follow-nudge DM'),
         ctaLabel: z.string().default('').describe('Optional CTA button label'),
         ctaUrl: z.string().default('').describe('Optional CTA link URL'),
         keywordDmVariants: z
@@ -158,6 +167,20 @@ export function createLnkibMcpServer(client: LnkibApiClient, version = 'dev'): M
       annotations: { destructiveHint: false },
     },
     async ({ ruleId }) => jsonResult(await client.toggleRule(ruleId)),
+  );
+
+  server.registerTool(
+    'delete_rule',
+    {
+      title: 'Delete Automation Rule',
+      description:
+        'Permanently delete a paused automation rule by ID. Active rules must be paused with toggle_rule first. Requires rules:write scope.',
+      inputSchema: {
+        ruleId: z.string().describe('Automation rule UUID'),
+      },
+      annotations: { destructiveHint: true },
+    },
+    async ({ ruleId }) => jsonResult(await client.deleteRule(ruleId)),
   );
 
   server.registerTool(
@@ -268,6 +291,8 @@ export function createLnkibMcpServer(client: LnkibApiClient, version = 'dev'): M
         theme: bioFields.theme,
         avatarUrl: bioFields.avatarUrl,
         socials: bioFields.socials,
+        renderMode: bioFields.renderMode,
+        customUiHtml: bioFields.customUiHtml,
         links: z.array(linkSchema).max(30).optional().describe('Replaces ALL links when provided'),
       },
       annotations: { destructiveHint: true },
@@ -345,6 +370,7 @@ export function createLnkibMcpServer(client: LnkibApiClient, version = 'dev'): M
         profileId: z.string().optional().describe('Booking page UUID; omit to use your own default'),
         customerName: z.string().describe('Customer name (required)'),
         customerContact: z.string().optional(),
+        customerEmail: z.string().optional().describe('Optional customer email address'),
         customerIgHandle: z.string().optional(),
         bookingDate: z.string().describe('YYYY-MM-DD'),
         startTime: z.string().describe('HH:mm (24h)'),
@@ -355,6 +381,99 @@ export function createLnkibMcpServer(client: LnkibApiClient, version = 'dev'): M
       annotations: { destructiveHint: false },
     },
     async (body) => jsonResult(await client.createManualBooking(body)),
+  );
+
+  server.registerTool(
+    'convert_coupang_deeplink',
+    {
+      title: 'Convert Coupang Affiliate Deeplink',
+      description:
+        'Convert a Coupang product URL into a Coupang Partners affiliate short link using the user\'s saved Coupang Partners credentials. Works without any Instagram connection. Requires bio:write scope.',
+      inputSchema: {
+        url: z.string().describe('Coupang product URL to convert'),
+        subId: z.string().optional().describe('Optional Coupang Partners subId override'),
+      },
+      annotations: { destructiveHint: false },
+    },
+    async (body) => jsonResult(await client.convertCoupangDeeplink(body)),
+  );
+
+  server.registerTool(
+    'list_deeplinks',
+    {
+      title: 'List App Deeplinks',
+      description:
+        'List trackable /go/<shortCode> app deeplinks with in-app browser escape. Works without any Instagram connection. Requires bio:read scope.',
+      inputSchema: {
+        orgId: z.string().optional().describe('Optional organization UUID to list org-scoped deeplinks'),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ orgId }) => jsonResult(await client.listDeeplinks(orgId)),
+  );
+
+  server.registerTool(
+    'create_deeplink',
+    {
+      title: 'Create App Deeplink',
+      description:
+        'Create a /go/<shortCode> app deeplink that escapes in-app browsers (Instagram, KakaoTalk, etc.) and opens native apps (Coupang, Naver, YouTube, Amazon, etc.). Works without any Instagram connection. Requires bio:write scope.',
+      inputSchema: {
+        originalUrl: z.string().describe('Target https URL to wrap as an app deeplink'),
+        title: z.string().optional().describe('Optional display label (max 160 chars)'),
+        shortCode: z.string().optional().describe('Optional custom short code for /go/<shortCode>'),
+        ftcDisclosureEnabled: z
+          .boolean()
+          .optional()
+          .describe('Whether to display an affiliate/FTC disclosure badge on the redirect page (default true)'),
+        orgId: z.string().optional().describe('Optional organization UUID'),
+      },
+      annotations: { destructiveHint: false },
+    },
+    async (body) => jsonResult(await client.createDeeplink(body)),
+  );
+
+  server.registerTool(
+    'update_deeplink',
+    {
+      title: 'Update App Deeplink',
+      description: 'Update an existing /go/<shortCode> app deeplink (target URL, title, FTC disclosure, or status). Requires bio:write scope.',
+      inputSchema: {
+        id: z.string().describe('Deeplink UUID from list_deeplinks'),
+        originalUrl: z.string().optional().describe('New target https URL'),
+        title: z.string().optional().describe('Updated display label'),
+        ftcDisclosureEnabled: z.boolean().optional().describe('Toggle affiliate/FTC disclosure badge'),
+        status: z.enum(['active', 'paused', 'suspended']).optional().describe('Deeplink status'),
+      },
+      annotations: { destructiveHint: false },
+    },
+    async ({ id, ...body }) => jsonResult(await client.updateDeeplink(id, body)),
+  );
+
+  server.registerTool(
+    'delete_deeplink',
+    {
+      title: 'Delete App Deeplink',
+      description: 'Delete a /go/<shortCode> app deeplink by ID. Requires bio:write scope.',
+      inputSchema: {
+        id: z.string().describe('Deeplink UUID from list_deeplinks'),
+      },
+      annotations: { destructiveHint: true },
+    },
+    async ({ id }) => jsonResult(await client.deleteDeeplink(id)),
+  );
+
+  server.registerTool(
+    'get_deeplink_stats',
+    {
+      title: 'Get App Deeplink Click Stats',
+      description: 'Fetch click analytics (total clicks, OS/browser breakdown, countries, daily trend) for a /go/<shortCode> deeplink. Requires bio:read scope.',
+      inputSchema: {
+        id: z.string().describe('Deeplink UUID from list_deeplinks'),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ id }) => jsonResult(await client.getDeeplinkStats(id)),
   );
 
   return server;

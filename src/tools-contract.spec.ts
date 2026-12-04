@@ -49,10 +49,10 @@ describe('MCP tools contract', () => {
 
   it('keeps write tools clearly separated from read-only tools', async () => {
     const tools = await currentContract();
-    for (const name of ['list_accounts', 'list_media', 'list_rules', 'get_comments', 'get_logs', 'list_bio_pages', 'list_booking_profiles', 'list_bookings']) {
+    for (const name of ['list_accounts', 'list_media', 'list_rules', 'get_comments', 'get_logs', 'list_bio_pages', 'list_booking_profiles', 'list_bookings', 'list_deeplinks', 'get_deeplink_stats']) {
       assert.equal(tools.find((t) => t.name === name)?.readOnly, true, `${name} must stay read-only`);
     }
-    for (const name of ['create_bio_page', 'update_bio_page', 'append_bio_link', 'set_bio_published', 'create_manual_booking', 'upsert_rule']) {
+    for (const name of ['create_bio_page', 'update_bio_page', 'append_bio_link', 'set_bio_published', 'create_manual_booking', 'upsert_rule', 'delete_rule', 'convert_coupang_deeplink', 'create_deeplink', 'update_deeplink', 'delete_deeplink']) {
       assert.equal(tools.find((t) => t.name === name)?.readOnly, false, `${name} must not be marked read-only`);
     }
     assert.ok(!tools.find((t) => t.name === 'create_bio_page')?.fields.includes('isPublished'));
